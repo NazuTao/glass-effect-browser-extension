@@ -1,0 +1,17 @@
+# Instrucciones internas para agentes/IA (no se publican)
+AGENTS.md
+
+# Configuración local de herramientas
+.opencode/
+.claude/
+.cursor/
+
+# Basura del sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Dependencias / builds (por si se agregan después)
+node_modules/
+dist/
+*.log

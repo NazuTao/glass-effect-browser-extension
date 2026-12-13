@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <title>LiquidTab</title>
+    <link rel="icon" type="image/png" href="icons/icon16.png">
+    <style>
+        :root { --background-placeholder-image: none; --fav-cols: 3; --fav-rows: 3; --bookmark-cell-size: 44px; }
+        html, body, #bg-layer { background: #000000; }
+        .hidden { display: none !important; }
+    </style>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body class="layout-restoring">
+    <script src="bootstrap.js"></script>
+    <div id="bg-layer" aria-hidden="true"></div>
+    <div class="background-dimmer" aria-hidden="true"></div>
+
+    <main id="canvas" class="canvas">
+        <section id="welcome-widget" class="canvas-item welcome-widget" data-item-id="welcome" aria-label="Welcome">
+            <p class="eyebrow" data-i18n="greeting">Bienvenido,</p>
+            <h1 id="user-name" contenteditable="true" spellcheck="false" aria-label="User name">Naxu</h1>
+            <div class="date-line"><time id="current-date"></time><span aria-hidden="true">·</span><time id="current-time"></time></div>
+        </section>
+
+        <section id="big-clock-widget" class="canvas-item big-clock-widget hidden" data-item-id="big-clock" aria-label="Large clock">
+            <p id="big-clock-date" class="big-clock-date"></p>
+            <div class="big-clock-face"><time id="big-clock-time"></time></div>
+        </section>
+
+        <section id="search-widget" class="canvas-item search-widget" data-item-id="search" aria-label="Search">
+            <form class="search-pill" action="https://www.google.com/search" method="GET">
+                <span class="google-mark" aria-hidden="true">G</span>
+                <input id="main-search-input" type="search" name="q" placeholder="Buscar en Google" autocomplete="off" data-i18n-placeholder="searchPlaceholder" aria-label="Search Google">
+                <button class="search-submit" type="submit" aria-label="Search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+                </button>
+            </form>
+        </section>
+
+        <section id="bookmarks-widget" class="canvas-item widget-panel bookmarks-widget" data-item-id="bookmarks" aria-label="Bookmarks">
+            <div id="bookmarks-grid" class="bookmarks-grid"></div>
+        </section>
+
+        <div class="bottom-widgets">
+            <section id="notes-widget" class="canvas-item widget-panel notes-widget" data-item-id="notes" aria-label="Notes">
+                <div class="widget-heading">
+                    <div><p class="eyebrow" data-i18n="notesLabel">NOTAS</p><h2 data-i18n="todayLabel">Hoy</h2></div>
+                    <time id="notes-date" class="notes-date"></time>
+                </div>
+                <textarea id="notes-input" rows="4" maxlength="600" placeholder="Una idea por línea..." data-i18n-placeholder="notesPlaceholder" aria-label="Notes"></textarea>
+            </section>
+        </div>
+
+        <section id="upcoming-widget" class="canvas-item widget-panel upcoming-widget hidden" data-item-id="upcoming" aria-label="Upcoming widget">
+            <span class="lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg></span>
+            <div><p class="eyebrow" data-i18n="widgetLabel">WIDGET</p><h2 data-i18n="comingSoon">Próximamente</h2></div>
+            <span class="coming-badge" data-i18n="lockedBadge">BLOQUEADO</span>
+        </section>
+    </main>
+
+    <nav class="controls-container" aria-label="Quick controls">
+        <a href="https://github.com/nazutao" target="_blank" rel="noopener noreferrer" id="github-btn" class="round-control" title="GitHub" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.5 21.63c.55.1.76-.24.76-.54v-2.1c-3.1.68-3.76-1.31-3.76-1.31-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.7 1.15 1.7 1.15.99 1.7 2.6 1.2 3.23.92.1-.72.39-1.2.7-1.48-2.47-.28-5.06-1.23-5.06-5.49 0-1.21.43-2.2 1.15-2.98-.12-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.05-1.14 3.05-1.14.61 1.53.23 2.67.11 2.95.72.78 1.15 1.77 1.15 2.98 0 4.27-2.6 5.2-5.08 5.48.4.34.75 1.02.75 2.06v3.07c0 .3.2.65.76.54A11.1 11.1 0 0 0 12 .9Z"></path></svg>
+        </a>
+        <button id="settings-toggle" class="round-control" type="button" title="Settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"></path></svg>
+        </button>
+    </nav>
+
+    <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <section class="settings-panel">
+            <header class="settings-header">
+                <div><p class="eyebrow" data-i18n="settingsEyebrow">LIQUIDTAB</p><h2 id="settings-title" data-i18n="settingsTitle">Centro de mando</h2></div>
+                <button id="close-settings" class="round-control close-control" type="button" aria-label="Close settings">×</button>
+            </header>
+
+            <div class="settings-tabs" role="tablist" aria-label="Settings sections">
+                <button class="settings-tab is-active" type="button" role="tab" aria-selected="true" data-settings-tab="glass" data-i18n="tabGlass">Vidrio</button>
+                <button class="settings-tab" type="button" role="tab" aria-selected="false" data-settings-tab="widgets" data-i18n="tabWidgets">Widgets</button>
+                <button class="settings-tab" type="button" role="tab" aria-selected="false" data-settings-tab="gallery" data-i18n="tabGallery">Galería</button>
+                <button class="settings-tab" type="button" role="tab" aria-selected="false" data-settings-tab="system" data-i18n="tabSystem">Sistema</button>
+            </div>
+
+            <div id="settings-body" class="settings-body">
+                <div id="live-preview" class="live-preview" aria-hidden="true">
+                    <div id="live-preview-stage" class="live-preview-stage">
+                        <div class="live-preview-dimmer"></div>
+                        <div id="live-preview-extras" class="live-preview-extras"></div>
+                        <div class="live-preview-content">
+                            <div class="live-preview-welcome">
+                                <span class="live-preview-greeting" data-i18n="greeting">Bienvenido,</span>
+                                <span id="live-preview-name" class="live-preview-name">Naxu</span>
+                            </div>
+                            <div class="live-preview-search">
+                                <span class="live-preview-g">G</span>
+                                <span class="live-preview-placeholder" data-i18n="searchPlaceholder">Buscar en Google</span>
+                            </div>
+                            <div class="live-preview-clock">
+                                <span id="live-preview-date" class="live-preview-date"></span>
+                                <span id="live-preview-time" class="live-preview-time"></span>
+                            </div>
+                            <div id="live-preview-grid" class="live-preview-grid"></div>
+                        </div>
+                    </div>
+                    <span class="live-preview-label" data-i18n="livePreviewLabel">Vista previa en vivo</span>
+                </div>
+
+                <section class="settings-pane is-active" data-settings-pane="glass" role="tabpanel">
+                    <div class="settings-card">
+                        <h3 data-i18n="appearanceTitle">Apariencia</h3>
+                        <label class="setting-row"><span data-i18n="effectLabel">Efecto de texto</span><select id="text-effect-select"><option value="solid" data-i18n="solidEffect">Sólido</option><option value="auto" data-i18n="adaptiveEffect">Adaptable (Auto)</option></select></label>
+                        <label class="setting-row"><span data-i18n="baseColorLabel">Color base</span><input id="color-picker" type="color" value="#ffffff"></label>
+                    </div>
+                    <div class="settings-card">
+                        <h3 data-i18n="glassTitle">Vidrio</h3>
+                        <label class="setting-row"><span data-i18n="glassColorLabel">Color del vidrio</span><input id="card-color-picker" type="color" value="#ffffff"></label>
+                        <label class="setting-row range-row"><span data-i18n="glassOpacityLabel">Opacidad del vidrio</span><input id="card-opacity" type="range" min="0" max="100" value="14"></label>
+                        <label class="setting-row"><span data-i18n="glowLabel">Resplandor</span><input id="toggle-breathe" type="checkbox" class="switch-input"></label>
+                    </div>
+                </section>
+
+                <section class="settings-pane" data-settings-pane="widgets" role="tabpanel">
+                    <div class="settings-card">
+                        <h3 data-i18n="widgetsTitle">Widgets</h3>
+                        <label class="setting-row"><span data-i18n="welcomeToggleLabel">Mensaje de bienvenida</span><input id="toggle-welcome" type="checkbox" class="switch-input" checked></label>
+                        <label class="setting-row"><span data-i18n="welcomeDateTimeToggleLabel">Fecha y hora en bienvenida</span><input id="toggle-welcome-date-time" type="checkbox" class="switch-input" checked></label>
+                        <label class="setting-row"><span data-i18n="searchBarToggleLabel">Barra de búsqueda</span><input id="toggle-search-bar" type="checkbox" class="switch-input" checked></label>
+                        <label class="setting-row"><span data-i18n="notesToggleLabel">Notas</span><input id="toggle-notes" type="checkbox" class="switch-input"></label>
+                        <label class="setting-row"><span data-i18n="githubLabel">Botón GitHub</span><input id="toggle-github" type="checkbox" class="switch-input" checked></label>
+                    </div>
+                    <div class="settings-card">
+                        <h3 data-i18n="clockTitle">Reloj</h3>
+                        <label class="setting-row"><span data-i18n="bigClockToggleLabel">Reloj grande</span><input id="toggle-big-clock" type="checkbox" class="switch-input"></label>
+                        <label class="setting-row"><span data-i18n="bigClockDateToggleLabel">Fecha sobre el reloj</span><input id="toggle-big-clock-date" type="checkbox" class="switch-input" checked></label>
+                        <label class="setting-row clock-color-row"><span data-i18n="clockColorLabel">Color del reloj</span><select id="clock-color-mode"><option value="auto" data-i18n="adaptiveEffect">Adaptable (Auto)</option><option value="custom" data-i18n="customClockColor">Personalizado</option></select><input id="clock-color-picker" type="color" value="#ffffff" aria-label="Color del reloj"></label>
+                        <div class="setting-row"><span data-i18n="clockFormatLabel">Formato de hora</span>
+                            <span class="segmented" data-segmented="clock-format-select">
+                                <button type="button" data-value="12h">12 h</button>
+                                <button type="button" data-value="24h">24 h</button>
+                            </span>
+                            <select id="clock-format-select" class="visually-hidden" tabindex="-1" aria-label="Clock format"><option value="12h">12 horas</option><option value="24h">24 horas</option></select>
+                        </div>
+                    </div>
+                    <div class="settings-card">
+                        <h3 data-i18n="bookmarksLabel">Marcadores</h3>
+                        <label class="setting-row"><span data-i18n="bookmarksLabel">Marcadores</span><input id="toggle-bookmarks" type="checkbox" class="switch-input" checked></label>
+                        <label class="setting-row compact-setting-row"><span data-i18n="favColsLabel">Columnas máx. Favoritos</span><input id="fav-cols" type="number" min="1" max="15" step="1" value="3"></label>
+                        <label class="setting-row compact-setting-row"><span data-i18n="favRowsLabel">Filas máx. Favoritos</span><input id="fav-rows" type="number" min="1" max="15" step="1" value="3"></label>
+                    </div>
+                </section>
+
+                <section class="settings-pane" data-settings-pane="gallery" role="tabpanel">
+                    <div class="settings-card">
+                        <h3 data-i18n="galleryTitle">Galería</h3>
+                        <p class="settings-note" data-i18n="galleryHint">Añade varias fotos y colócalas libremente en el lienzo.</p>
+                        <label class="setting-row"><span data-i18n="photoToggleLabel">Widgets de foto</span><input id="toggle-photo" type="checkbox" class="switch-input" checked></label>
+                        <div id="gallery-list" class="gallery-list"></div>
+                        <button id="gallery-add" class="setting-button" type="button" data-i18n="galleryAdd">+ Agregar widget de foto</button>
+                        <div class="gallery-url-row">
+                            <input id="gallery-url-input" class="text-input" type="url" placeholder="https://…" autocomplete="url" aria-label="Image URL">
+                            <button id="gallery-url-add" class="small-button" type="button" data-i18n="galleryAddUrl">Añadir URL</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="settings-pane" data-settings-pane="system" role="tabpanel">
+                    <div class="settings-card">
+                        <h3 data-i18n="backgroundTitle">Fondo</h3>
+                        <label class="setting-row upload-row"><span data-i18n="wallpaperLabel">Imagen o video</span><label for="background-input" class="small-button" data-i18n="uploadLabel">Subir</label><input id="background-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" hidden></label>
+                        <button id="remove-background" class="setting-button" type="button" data-i18n="removeBackground">Quitar fondo y usar negro</button>
+                        <label class="setting-row range-row"><span data-i18n="dimmerLabel">Oscuridad</span><input id="bg-dimmer" type="range" min="0" max="90" value="32"></label>
+                        <label class="setting-row"><span data-i18n="aliveBackgroundLabel">Fondo vivo</span><input id="toggle-bg-movement" type="checkbox" class="switch-input"></label>
+                    </div>
+                    <div class="settings-card">
+                        <h3 data-i18n="systemTitle">Sistema</h3>
+                        <label class="setting-row"><span data-i18n="languageLabel">Idioma</span><select id="language-select"><option value="es">Español</option><option value="en">English</option></select></label>
+                        <button id="btn-edit-mode" class="setting-button" type="button" data-i18n="enterEditLabel">Entrar en modo edición</button>
+                        <button id="reset-config" class="setting-button danger-button" type="button" data-i18n="resetLabel">Restablecer todo</button>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </div>
+
+    <div id="edit-toolbar" class="edit-toolbar hidden">
+        <span class="edit-status" data-i18n="editStatus">MODO EDICIÓN</span>
+        <span class="edit-hint" data-i18n="editHint">Arrastra para mover · rueda para escalar · clic derecho para capas</span>
+        <label for="sticker-input" class="toolbar-button" data-i18n="stickerUpload">+ Sticker</label>
+        <input id="sticker-input" type="file" accept="image/png,image/gif" multiple hidden>
+        <button id="cancel-layout" class="toolbar-button" type="button" data-i18n="cancelLabel">Cancelar</button>
+        <button id="save-layout" class="toolbar-button primary-toolbar" type="button" data-i18n="doneLabel">Listo</button>
+    </div>
+
+    <div id="frame-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="frame-title">
+        <section class="frame-panel">
+            <header class="settings-header">
+                <div><p class="eyebrow" data-i18n="backgroundTitle">FONDO</p><h2 id="frame-title" data-i18n="framePreviewTitle">Encuadrar fondo</h2></div>
+                <button id="cancel-frame" class="round-control close-control" type="button" aria-label="Close preview">×</button>
+            </header>
+            <p class="frame-instructions" data-i18n="frameInstructions">Arrastra para encuadrar y usa el control para acercar.</p>
+            <div id="frame-preview" class="frame-preview">
+                <img id="frame-image" class="hidden" alt="Background preview">
+                <video id="frame-video" class="hidden" autoplay loop muted playsinline></video>
+            </div>
+            <label class="setting-row range-row zoom-row"><span data-i18n="zoomLabel">Zoom</span><input id="frame-zoom" type="range" min="20" max="500" value="100"></label>
+            <div class="modal-actions"><button id="cancel-frame-button" class="setting-button" type="button" data-i18n="cancelLabel">Cancelar</button><button id="apply-background" class="setting-button primary-toolbar" type="button" data-i18n="applyLabel">Aplicar fondo</button></div>
+        </section>
+    </div>
+
+    <div id="bookmark-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bookmark-title">
+        <section class="bookmark-dialog">
+            <header class="settings-header"><h2 id="bookmark-title" data-i18n="bookmarkDialogTitle">Marcador</h2><button id="close-bookmark" class="round-control close-control" type="button" aria-label="Close">×</button></header>
+            <label class="form-field"><span data-i18n="bookmarkNameLabel">Nombre</span><input id="bm-title" class="text-input" type="text" maxlength="48" autocomplete="off"></label>
+            <label class="form-field"><span data-i18n="bookmarkUrlLabel">Dirección web</span><input id="bm-url" class="text-input" type="url" placeholder="https://" autocomplete="url"></label>
+            <div class="modal-actions"><button id="bm-delete" class="setting-button danger-button hidden" type="button" data-i18n="deleteLabel">Eliminar</button><span class="action-spacer"></span><button id="bm-cancel" class="setting-button" type="button" data-i18n="cancelLabel">Cancelar</button><button id="bm-save" class="setting-button primary-toolbar" type="button" data-i18n="saveLabel">Guardar</button></div>
+        </section>
+    </div>
+
+    <div id="layer-menu" class="layer-menu hidden" role="menu" aria-label="Layer controls">
+        <button type="button" data-layer-action="front" data-i18n="bringFront">Traer al frente</button>
+        <button type="button" data-layer-action="up" data-i18n="raiseLayer">Subir una capa</button>
+        <button type="button" data-layer-action="down" data-i18n="lowerLayer">Bajar una capa</button>
+        <button type="button" data-layer-action="back" data-i18n="sendBack">Enviar atrás</button>
+        <button type="button" data-layer-action="delete" class="danger-menu hidden" data-i18n="deleteLabel">Eliminar elemento</button>
+    </div>
+
+    <input id="gallery-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+    <div id="live-region" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>
